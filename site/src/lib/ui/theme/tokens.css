@@ -5,6 +5,8 @@
 	--font-display: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+	/* Case of h1 and h2. Set to none for a display face that reads better in sentence case, such as a serif. */
+	--display-case: uppercase;
 
 	--bg: #ffffff;
 	--bg-subtle: #f6f6f7;

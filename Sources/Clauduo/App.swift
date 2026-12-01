@@ -1,4 +1,5 @@
 import AppKit
+import ClauduoCore
 import SwiftUI
 
 @main
@@ -62,6 +63,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { exit(1) }
             view.cacheDisplay(in: view.bounds, to: rep)
             do { try rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: path)) } catch { exit(1) }
+            print("menu bar: \(statusItem?.button?.title ?? "-")\ntooltip: \(statusItem?.button?.toolTip ?? "-")")
             exit(0)
         }
     }
@@ -90,12 +92,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         updateLabels()
     }
 
+    /// The bar shows the active account's usage ("5h 23% · W 40%"), red when a limit is nearly used up.
+    /// The account name only shows when no usage is known; the tooltip has everything.
     private func updateLabels() {
-        let name = model.list.active?.name ?? ""
-        let percent = model.list.active.flatMap { model.usage[$0.id]?.fiveHour }.map { "\(Int($0.usedPercent.rounded()))%" }
-        statusItem?.button?.title = [name, percent].compactMap { $0 }.filter { !$0.isEmpty }.map { " \($0)" }.joined(separator: " ·")
+        let active = model.list.active
+        let usage = active.flatMap { model.usage[$0.id] }
+        let name = active?.name ?? "Clauduo"
+        let label = UsageLabel.compact(usage) { $0.formatted(date: .omitted, time: .shortened) }
+
+        if let button = statusItem?.button {
+            let color: NSColor = UsageLabel.isCritical(usage) ? .systemRed : .labelColor
+            button.attributedTitle = NSAttributedString(
+                string: " " + (label ?? name),
+                attributes: [.font: NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular),
+                             .foregroundColor: color])
+            button.toolTip = [name, usage.map(UsageView.details)].compactMap { $0 }.joined(separator: "\n")
+        }
         notch?.label = name
-        notch?.detail = percent
+        notch?.detail = UsageLabel.highest(usage)
+        notch?.critical = UsageLabel.isCritical(usage)
     }
 
     @objc private func togglePanel() {

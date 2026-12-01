@@ -34,7 +34,7 @@ h2 {
 	font-family: var(--font-display);
 	font-weight: 900;
 	letter-spacing: 0.005em;
-	text-transform: uppercase;
+	text-transform: var(--display-case);
 	text-wrap: balance;
 }
 /* Font roles: the display font for big headings, the mono font only for code and numbers, the sans font for everything else
