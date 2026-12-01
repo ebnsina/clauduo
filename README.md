@@ -2,6 +2,8 @@
 
 Switch between your Claude Code accounts (office, personal, client work) from the macOS menu bar or the notch. Each account keeps its own login, so you never sign out of one to use another.
 
+Website: **https://ebnsina.github.io/clauduo/**
+
 ## Install
 
 ```sh
@@ -22,7 +24,7 @@ Prefer to do it by hand? Download `Clauduo.zip` from the [latest release](https:
 - **Open Claude Code as any account** in a new Terminal window, with one click.
 - **Sign in and out** per account.
 - **Choose the active account for your terminal.** Click an account to make it active; with the shell hook on, every new terminal runs `claude` as that account.
-- **See plan usage.** Turn on **Show plan usage** to see each account's 5-hour and weekly limits with reset times, plus the model, context and cost of its last session. The active account's 5-hour figure shows in the menu bar or notch.
+- **See plan usage.** Click **Turn on** in the panel (or Settings → **Show plan usage**) to see each account's 5-hour and weekly limits with reset times, plus the model, context and cost of its last session. The active account's 5-hour figure shows in the menu bar or notch.
 - **Copy a terminal command** for any account, to paste into whichever terminal you use.
 - **Open at login.**
 
@@ -64,8 +66,8 @@ scripts/build-app.sh 0.1.0      # build dist/Clauduo.app and dist/Clauduo.zip
 - `Sources/Clauduo`: the app (menu bar item, notch tab, SwiftUI panel, running `claude`).
 - `site/`: the landing page (SvelteKit + [Noor UI](https://github.com/ebnsina/noor-ui), prerendered). `cd site && npm install && npm run dev`; build with `SITE_URL=https://… npm run build` into `site/build/`.
 
-Releases are built by GitHub Actions when a `v*` tag is pushed.
+Releases are built by GitHub Actions when a `v*` tag is pushed. The website deploys to GitHub Pages on every push to `main` that touches `site/`.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). Made by [Ebn Sina](https://github.com/ebnsina).

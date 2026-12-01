@@ -6,7 +6,7 @@ macOS menu bar / notch app (Swift 6 toolchain, Swift 5 language mode, SwiftUI + 
 - `swift test`: core tests. `swift build`: app. `scripts/build-app.sh <version>`: universal `.app` + zip in `dist/`.
 - Release: push tag `vX.Y.Z`; `.github/workflows/release.yml` builds and attaches `Clauduo.zip`. `install.sh` downloads `releases/latest/download/Clauduo.zip`, so keep that asset name.
 
-- Site: `cd site && npm run check`, `SITE_URL=https://… npm run build` (fails without it). Noor UI components live in `site/src/lib/ui/`: never edit them; fix in `~/Sites/noor-ui`, then `node ~/Sites/noor-ui/bin/cli.js add <name> --overwrite`. Imports use `#lib/…` (SvelteKit 3).
+- Site: `cd site && npm run check`, `SITE_URL=https://… npm run build` (fails without it; add `BASE_PATH=/clauduo` for GitHub Pages, which `.github/workflows/pages.yml` does on push to main). Links to pages use `resolve()` from `$app/paths`, never a bare `/`. Noor UI components live in `site/src/lib/ui/`: never edit them; fix in `~/Sites/noor-ui`, then `node ~/Sites/noor-ui/bin/cli.js add <name> --overwrite`. Imports use `#lib/…` (SvelteKit 3).
 
 ## Layout
 - `Sources/ClauduoCore`: pure logic (AccountList rules, AccountStore JSON, Shell text, AuthStatus). All account rules go here, with tests.

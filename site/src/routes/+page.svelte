@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { Accordion, AccordionItem } from '#lib/ui/accordion/index.js';
 	import { Actions } from '#lib/ui/actions/index.js';
@@ -7,7 +8,9 @@
 	import { reveal } from '#lib/ui/reveal/index.js';
 	import { Cell, Cells, Cta, SectionHead } from '#lib/ui/website/index.js';
 	import PanelPreview from './PanelPreview.svelte';
-	import { DESCRIPTION, INSTALL, NAME, REPO, TITLE } from '#lib/site.js';
+	import { AUTHOR, DESCRIPTION, INSTALL, NAME, REPO, TITLE } from '#lib/site.js';
+
+	const home = page.url.origin + resolve('/');
 
 	const faqs = [
 		{
@@ -45,8 +48,9 @@
 			applicationCategory: 'DeveloperApplication',
 			operatingSystem: 'macOS 14 or later',
 			offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-			url: page.url.origin + '/',
+			url: home,
 			codeRepository: REPO,
+			author: { '@type': 'Person', name: AUTHOR.name, url: AUTHOR.url },
 			license: 'https://opensource.org/licenses/MIT'
 		},
 		{
@@ -64,12 +68,12 @@
 <svelte:head>
 	<title>{TITLE}</title>
 	<meta name="description" content={DESCRIPTION} />
-	<link rel="canonical" href={page.url.origin + '/'} />
+	<link rel="canonical" href={home} />
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content={NAME} />
 	<meta property="og:title" content={TITLE} />
 	<meta property="og:description" content={DESCRIPTION} />
-	<meta property="og:url" content={page.url.origin + '/'} />
+	<meta property="og:url" content={home} />
 	<meta name="twitter:card" content="summary" />
 	<meta name="twitter:title" content={TITLE} />
 	<meta name="twitter:description" content={DESCRIPTION} />
@@ -165,6 +169,18 @@
 				<AccordionItem summary={f.q}><p>{f.a}</p></AccordionItem>
 			{/each}
 		</Accordion>
+	</div>
+
+	<div class="row" id="about">
+		<SectionHead
+			label="About"
+			title="Made by Ebn Sina"
+			lede="Clauduo is an independent project by Ebn Sina, built for anyone who keeps work and personal Claude use apart. It's free, MIT-licensed, and open to issues and pull requests."
+		>
+			{#snippet actions()}
+				<Button href={AUTHOR.url}>More from Ebn Sina</Button>
+			{/snippet}
+		</SectionHead>
 	</div>
 
 	<div class="row">

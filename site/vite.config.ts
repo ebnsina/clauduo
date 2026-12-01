@@ -10,12 +10,15 @@ function siteUrl() {
 	return url || 'http://localhost:5173';
 }
 
+// Served under a sub-path on GitHub Pages (BASE_PATH=/clauduo); empty at a domain root.
+const base = (process.env.BASE_PATH?.replace(/\/$/, '') ?? '') as '' | `/${string}`;
+
 export default defineConfig({
 	plugins: [
 		sveltekit({
 			compilerOptions: { runes: ({ filename }) => (filename.includes('node_modules') ? undefined : true) },
 			adapter: adapter({ strict: true }),
-			paths: { origin: siteUrl() },
+			paths: { origin: siteUrl(), base, relative: false }, // absolute, so canonical and sitemap URLs are full
 			prerender: { handleHttpError: 'fail', handleMissingId: 'fail' }
 		})
 	]

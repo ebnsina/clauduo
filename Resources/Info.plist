@@ -10,6 +10,7 @@
 	<key>CFBundleShortVersionString</key><string>__VERSION__</string>
 	<key>CFBundleVersion</key><string>__VERSION__</string>
 	<key>LSMinimumSystemVersion</key><string>14.0</string>
+	<key>NSHumanReadableCopyright</key><string>© 2026 Ebn Sina. MIT licence.</string>
 	<key>LSUIElement</key><true/>
 	<key>NSHighResolutionCapable</key><true/>
 </dict>

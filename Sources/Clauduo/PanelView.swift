@@ -7,6 +7,7 @@ struct PanelView: View {
     @State private var adding = false
     @State private var newName = ""
     @State private var showSettings = false
+    @AppStorage("usagePromptDismissed") private var usagePromptDismissed = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -24,6 +25,10 @@ struct PanelView: View {
                 }
             }
             .padding(6)
+            if !model.tracksUsage && !usagePromptDismissed {
+                Divider()
+                usagePrompt
+            }
             Divider()
             if adding { addForm } else { footer }
             if showSettings {
@@ -57,6 +62,22 @@ struct PanelView: View {
         }
         .padding(10)
         .background(.quaternary)
+    }
+
+    /// Usage changes each account's status line setting, so it's offered here rather than switched on silently.
+    private var usagePrompt: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("See plan usage here", systemImage: "chart.bar").font(.callout).fontWeight(.medium)
+            Text("5-hour and weekly limits for each account, and the active one's usage in the menu bar. Your own Claude Code status line keeps working.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Spacer()
+                Button("Not now") { usagePromptDismissed = true }
+                Button("Turn on") { model.setTracksUsage(true) }.keyboardShortcut(.defaultAction)
+            }
+            .controlSize(.small)
+        }
+        .padding(12)
     }
 
     private var addForm: some View {
@@ -253,7 +274,27 @@ private struct SettingsView: View {
                 Text("New terminal windows run `claude` as the account marked active.")
                     .font(.caption).foregroundStyle(.secondary)
             }
+
+            Divider()
+            AboutRow()
         }
         .padding(12)
+    }
+}
+
+private struct AboutRow: View {
+    private let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text("Clauduo \(version) · Made by")
+            Link("Ebn Sina", destination: URL(string: "https://github.com/ebnsina")!)
+            Spacer()
+            Link("Website", destination: URL(string: "https://ebnsina.github.io/clauduo/")!)
+            Text("·")
+            Link("Source", destination: URL(string: "https://github.com/ebnsina/clauduo")!)
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
     }
 }
