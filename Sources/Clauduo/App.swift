@@ -44,6 +44,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ) { [weak self] _ in MainActor.assumeIsolated { self?.notch?.place() } }
 
         if CommandLine.arguments.contains("--show-panel") { DispatchQueue.main.async { self.togglePanel() } }
+        if let i = CommandLine.arguments.firstIndex(of: "--snapshot"), i + 1 < CommandLine.arguments.count {
+            snapshot(to: CommandLine.arguments[i + 1], settings: CommandLine.arguments.contains("--settings"))
+        }
+    }
+
+    /// Renders the panel to a PNG and quits, after statuses have had a moment to load. For checking the UI and README images.
+    private func snapshot(to path: String, settings: Bool) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [self] in
+            let view = NSHostingView(rootView: PanelView(model: model, showSettings: settings)
+                .background(Color(nsColor: .windowBackgroundColor)))
+            view.appearance = NSApp.effectiveAppearance
+            view.frame.size = view.fittingSize
+            let window = NSWindow(contentRect: view.frame, styleMask: .borderless, backing: .buffered, defer: false)
+            window.contentView = view
+            view.layoutSubtreeIfNeeded()
+            guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { exit(1) }
+            view.cacheDisplay(in: view.bounds, to: rep)
+            do { try rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: path)) } catch { exit(1) }
+            exit(0)
+        }
     }
 
     private func applyDisplayMode() {

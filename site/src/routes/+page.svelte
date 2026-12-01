@@ -5,6 +5,7 @@
 	import { Actions } from '#lib/ui/actions/index.js';
 	import { Badge } from '#lib/ui/badge/index.js';
 	import { Button, CopyButton } from '#lib/ui/button/index.js';
+	import { DitherField } from '#lib/ui/effects/index.js';
 	import { reveal } from '#lib/ui/reveal/index.js';
 	import { Cell, Cells, Cta, SectionHead } from '#lib/ui/website/index.js';
 	import PanelPreview from './PanelPreview.svelte';
@@ -81,7 +82,9 @@
 </svelte:head>
 
 <main id="main" class="frame">
-	<section class="row hero">
+	<div class="row">
+	<DitherField underHeader>
+	<section class="hero">
 		<Badge>Free and open source · macOS 14+</Badge>
 		<h1>Every Claude account, one click away</h1>
 		<p class="lede">
@@ -98,6 +101,8 @@
 		</Actions>
 		<PanelPreview />
 	</section>
+	</DitherField>
+	</div>
 
 	<div class="row" id="how">
 		<SectionHead

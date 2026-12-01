@@ -6,6 +6,9 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"scripts": {
+		"fonts": "scripts/fetch-fonts.sh",
+		"predev": "scripts/fetch-fonts.sh",
+		"prebuild": "scripts/fetch-fonts.sh",
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
@@ -13,7 +16,6 @@
 	},
 	"devDependencies": {
 		"@fontsource-variable/geist-mono": "^5.3.0",
-		"@fontsource-variable/mona-sans": "^5.3.0",
 		"@sveltejs/adapter-static": "^4.0.1",
 		"@sveltejs/kit": "^3.4.1",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",

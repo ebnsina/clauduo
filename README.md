@@ -64,7 +64,7 @@ scripts/build-app.sh 0.1.0      # build dist/Clauduo.app and dist/Clauduo.zip
 
 - `Sources/ClauduoCore`: account list rules, storage and shell text, with no UI. Tested.
 - `Sources/Clauduo`: the app (menu bar item, notch tab, SwiftUI panel, running `claude`).
-- `site/`: the landing page (SvelteKit + [Noor UI](https://github.com/ebnsina/noor-ui), prerendered). `cd site && npm install && npm run dev`; build with `SITE_URL=https://… npm run build` into `site/build/`.
+- `site/`: the landing page (SvelteKit + [Noor UI](https://github.com/ebnsina/noor-ui), prerendered). `cd site && npm install && npm run dev`; build with `SITE_URL=https://… npm run build` into `site/build/`. The Bonny typeface is downloaded from [Fontshare](https://www.fontshare.com/fonts/bonny) on first dev or build run and never committed (its licence allows self-hosting, not redistribution).
 
 Releases are built by GitHub Actions when a `v*` tag is pushed. The website deploys to GitHub Pages on every push to `main` that touches `site/`.
 
