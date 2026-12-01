@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 (2026-12-01)
+
+- The panel now offers to turn on plan usage, instead of leaving it hidden in Settings.
+- About line in Settings: version, credit to Ebn Sina, website and source links.
+- Website published at https://ebnsina.github.io/clauduo/, with an About section.
+
 ## 0.2.0 (2026-12-01)
 
 - Plan usage: 5-hour and weekly limits with reset times for each account, plus the last session's model, context and cost. The active account's 5-hour figure shows in the menu bar or notch. Off by default; turn on in Settings.
