@@ -1,0 +1,128 @@
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+html {
+	-webkit-text-size-adjust: 100%;
+	scroll-padding-top: calc(var(--header-h) + var(--s-4));
+	scroll-behavior: smooth;
+}
+/* Crosshairs sit 5px past the frame; when the frame is full width they must not cause sideways scrolling. */
+html,
+body {
+	overflow-x: clip;
+}
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--fg);
+	font: 400 0.9375rem/1.7 var(--font-sans);
+	-webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+h4 {
+	margin: 0;
+	font-weight: 500;
+	line-height: 1.1;
+}
+h1,
+h2 {
+	font-family: var(--font-display);
+	font-weight: 900;
+	letter-spacing: 0.005em;
+	text-transform: uppercase;
+	text-wrap: balance;
+}
+/* Font roles: the display font for big headings, the mono font only for code and numbers, the sans font for everything else
+   (nav, labels, titles, badges, buttons, prose). */
+h3,
+h4 {
+	font-family: var(--font-sans);
+	font-weight: 600;
+}
+h3 {
+	font-size: var(--text-lg);
+	letter-spacing: -0.005em;
+}
+p {
+	margin: 0;
+}
+a {
+	color: inherit;
+	text-underline-offset: 3px;
+	text-decoration-color: color-mix(in srgb, var(--brand) 55%, transparent);
+}
+a:hover {
+	color: var(--brand-text);
+	text-decoration-color: var(--brand);
+}
+::selection {
+	background: var(--brand);
+	color: #ffffff;
+}
+code,
+pre,
+kbd {
+	font-family: var(--font-mono);
+	font-size: 0.9em;
+}
+:focus-visible {
+	outline: var(--ring-width) solid var(--ring);
+	outline-offset: var(--ring-offset);
+	border-radius: 0;
+}
+/* Sections focused by in-page links (tabindex="-1") take focus for screen readers without drawing a ring. */
+[tabindex='-1']:focus {
+	outline: none;
+}
+img,
+svg {
+	display: block;
+}
+
+.skip {
+	position: absolute;
+	left: var(--s-4);
+	top: -3rem;
+	z-index: 100;
+	background: var(--accent);
+	color: var(--accent-fg);
+	padding: var(--s-2) var(--s-4);
+	border-radius: var(--radius);
+}
+.skip:focus {
+	top: var(--s-4);
+}
+.mono {
+	font-family: var(--font-mono);
+}
+.muted {
+	color: var(--fg-muted);
+}
+.label {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--s-2);
+	font: 500 var(--text-xs)/1 var(--font-sans);
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--fg-muted);
+}
+.label svg {
+	width: 14px;
+	height: 14px;
+	color: var(--brand);
+}
+/* Hidden visually, still read by screen readers. */
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

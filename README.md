@@ -22,6 +22,7 @@ Prefer to do it by hand? Download `Clauduo.zip` from the [latest release](https:
 - **Open Claude Code as any account** in a new Terminal window, with one click.
 - **Sign in and out** per account.
 - **Choose the active account for your terminal.** Click an account to make it active; with the shell hook on, every new terminal runs `claude` as that account.
+- **See plan usage.** Turn on **Show plan usage** to see each account's 5-hour and weekly limits with reset times, plus the model, context and cost of its last session. The active account's 5-hour figure shows in the menu bar or notch.
 - **Copy a terminal command** for any account, to paste into whichever terminal you use.
 - **Open at login.**
 
@@ -35,6 +36,7 @@ Claude Code reads its settings and login from the folder in `CLAUDE_CONFIG_DIR` 
 | Sign in | `claude auth login` for that folder |
 | Status | `claude auth status --json` for that folder |
 | Active account | writes `~/.config/clauduo/active.sh`, which new shells source |
+| Plan usage | puts a small script in front of each account's status line that saves Claude Code's [status line data](https://code.claude.com/docs/en/statusline) to `<folder>/.clauduo-usage.json`, then runs your own status line |
 
 The shell hook is one line Clauduo can add to `~/.zshrc` for you (Settings → **Add to ~/.zshrc**):
 
@@ -43,6 +45,8 @@ The shell hook is one line Clauduo can add to `~/.zshrc` for you (Settings → *
 ```
 
 Windows Clauduo opens stay on their own account even if you change the active one later.
+
+Usage shows for Pro, Max and Team plans, after an account's first Claude Code reply, and updates as you use it. Turning **Show plan usage** off puts each account's status line back as it was. Clauduo rewrites each `settings.json` with sorted keys when it adds or removes the script; nothing else in it changes.
 
 Removing an account only forgets it unless you tick **Also sign out and move its folder to the Trash**. The `~/.claude` folder is never deleted.
 
@@ -58,6 +62,7 @@ scripts/build-app.sh 0.1.0      # build dist/Clauduo.app and dist/Clauduo.zip
 
 - `Sources/ClauduoCore`: account list rules, storage and shell text, with no UI. Tested.
 - `Sources/Clauduo`: the app (menu bar item, notch tab, SwiftUI panel, running `claude`).
+- `site/`: the landing page (SvelteKit + [Noor UI](https://github.com/ebnsina/noor-ui), prerendered). `cd site && npm install && npm run dev`; build with `SITE_URL=https://… npm run build` into `site/build/`.
 
 Releases are built by GitHub Actions when a `v*` tag is pushed.
 

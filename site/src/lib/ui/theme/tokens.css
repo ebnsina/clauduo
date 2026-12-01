@@ -1,0 +1,135 @@
+/* ---------- Tokens ---------- */
+:root {
+	/* Fonts: the library ships none. Set these three in your app to your own faces; the defaults are system fonts.
+	   display: big headings (h1, h2, prices); sans: everything else; mono: code and numbers only. */
+	--font-display: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+	--bg: #ffffff;
+	--bg-subtle: #f6f6f7;
+	--bg-code: #fafafb;
+	--fg: #0b0b0c;
+	--fg-muted: #4b4b54;
+	--fg-soft: #6e6e77;
+	--fg-faint: #707079; /* the lightest grey that still passes 4.5:1 on --bg-subtle, so any text may use it */
+	--line: #e7e7eb;
+	--line-strong: #d0d0d6;
+	--guide: #dcdce2;
+	/* Brand: emerald #047857 (white on it 5.5:1). --brand-strong is the forest-emerald button fill (white 7.7:1);
+     --brand-text is green text on light surfaces (5.5:1); dark surfaces use a light mint (8.9:1). */
+	--brand: #047857;
+	--brand-strong: #065f46;
+	--brand-text: #047857;
+	--brand-tint: #ecfdf5;
+	/* Danger: destructive actions only. 6.6:1 on white, 6:1 on its tint. */
+	--danger: #b42318;
+	--danger-tint: #fef3f2;
+	/* Status: only for variant buttons, pills and messages that state an outcome, never decoration.
+     White on each fill and each colour on its tint is at least 4.8:1; dark-theme values at least 7.4:1. */
+	--success: #15803d;
+	--success-tint: #f0fdf4;
+	--warning: #b45309;
+	--warning-tint: #fffbeb;
+	--info: #0369a1;
+	--info-tint: #f0f9ff;
+	/* The filled danger button: the same deep tone in both themes, white text 6.6:1, so dark mode never goes bright. */
+	--danger-strong: #b42318;
+	/* Focus (the library's shape): a 2px ring in the brand colour (--brand-text, brighter in dark), 2px gap; borders never
+     change on focus. A control inside a framed field drops its own ring; the frame shows it (.framed). */
+	/* Hover on bordered controls: a neutral, slightly darker border. The brand colour stays for focus and selection. */
+	--hover-line: color-mix(in srgb, var(--fg-faint) 35%, var(--line-strong));
+	--ring: color-mix(in srgb, var(--brand-text) 70%, var(--bg));
+	--ring-width: 2px;
+	--ring-offset: 2px; /* lightest mix that keeps 3:1 */
+	--accent: var(--brand-strong);
+	--accent-fg: #ffffff;
+
+	--text-xs: 0.75rem;
+	--text-sm: 0.875rem;
+	--text-base: 1rem;
+	--text-lg: 1.125rem;
+	--text-xl: 1.375rem;
+	--text-2xl: 1.75rem;
+	--text-3xl: 2.375rem;
+	--text-hero: clamp(2.75rem, 7vw, 5rem);
+
+	--s-1: 0.25rem;
+	--s-2: 0.5rem;
+	--s-3: 0.75rem;
+	--s-4: 1rem;
+	--s-6: 1.5rem;
+	--s-8: 2rem;
+	--s-10: 2.5rem;
+	--s-12: 3rem;
+	--s-16: 4rem;
+	--s-20: 5rem;
+	--s-24: 6rem;
+	--s-32: 8rem;
+
+	--radius: 0;
+	--radius-lg: 0;
+	--frame: 80rem;
+	--inset: clamp(1.5rem, 5vw, 4rem);
+	--measure: 65ch;
+	--header-h: 4.25rem;
+	/* One height for every control in a row: buttons, inputs, selects, segmented controls, icon buttons. */
+	--control-h: 2.5rem;
+	/* Motion. Strong custom curves (built-in easings are too weak); UI motion stays under 300ms, overlays up to ~300ms.
+     ease-out for anything entering or responding, ease-in-out for things moving on screen, never ease-in. */
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+	--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+	--dur-press: 140ms;
+	--dur-fast: 160ms;
+	--dur-base: 220ms;
+	--dur-overlay: 300ms;
+}
+
+/* Onyx: soft cool charcoal dark theme, deliberately not black */
+:root[data-theme='dark'] {
+	--bg: #1b1c20;
+	--bg-subtle: #212328;
+	--bg-code: #1f2025;
+	--fg: #ececee;
+	--fg-muted: #b6b6bf;
+	--fg-soft: #9a9aa3;
+	--fg-faint: #898994;
+	--line: #2e3036;
+	--line-strong: #3d4047;
+	--guide: #34373e;
+	--brand-text: #34d399;
+	--brand-tint: #0f2a22;
+	--danger: #f97066;
+	--danger-tint: #2a1715;
+	--success: #4ade80;
+	--success-tint: #0f2a1a;
+	--warning: #fbbf24;
+	--warning-tint: #2a2010;
+	--info: #38bdf8;
+	--info-tint: #0c2433;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		--bg: #1b1c20;
+		--bg-subtle: #212328;
+		--bg-code: #1f2025;
+		--fg: #ececee;
+		--fg-muted: #b6b6bf;
+		--fg-soft: #9a9aa3;
+		--fg-faint: #898994;
+		--line: #2e3036;
+		--line-strong: #3d4047;
+		--guide: #34373e;
+		--brand-text: #34d399;
+		--brand-tint: #0f2a22;
+		--danger: #f97066;
+		--danger-tint: #2a1715;
+		--success: #4ade80;
+		--success-tint: #0f2a1a;
+		--warning: #fbbf24;
+		--warning-tint: #2a2010;
+		--info: #38bdf8;
+		--info-tint: #0c2433;
+	}
+}

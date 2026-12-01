@@ -1,0 +1,63 @@
+/* ---------- Frame: one centered column; sections are separated by hairline rules ---------- */
+.frame {
+	position: relative;
+	max-width: var(--frame);
+	margin: 0 auto;
+}
+.row {
+	position: relative;
+	border-top: 1px solid var(--line);
+}
+/* A row straight under the header would double the header's rule. */
+.site-header + .frame > .row:first-child {
+	border-top-color: transparent;
+}
+
+/* Optional "blueprint" variant, off by default. Turn it on with <html data-frame="blueprint">:
+   dashed guide lines on both sides of the column, and an 11px "+" crosshair wherever a section rule or the
+   header rule meets a guide. The cross has no background, so it never cuts a hole in what it sits on. */
+[data-frame='blueprint'] .frame {
+	border-left: 1px dashed var(--guide);
+	border-right: 1px dashed var(--guide);
+}
+[data-frame='blueprint'] .site-header .frame,
+[data-frame='blueprint'] .site-footer.eclipse .frame {
+	border-color: transparent;
+}
+[data-frame='blueprint'] .row::before,
+[data-frame='blueprint'] .row::after,
+[data-frame='blueprint'] .site-header .frame::before,
+[data-frame='blueprint'] .site-header .frame::after {
+	content: '';
+	position: absolute;
+	z-index: 1;
+	top: -6px;
+	width: 11px;
+	height: 11px;
+	background:
+		linear-gradient(var(--fg-faint), var(--fg-faint)) center / 1px 100% no-repeat,
+		linear-gradient(var(--fg-faint), var(--fg-faint)) center / 100% 1px no-repeat;
+}
+[data-frame='blueprint'] .row::before,
+[data-frame='blueprint'] .site-header .frame::before {
+	left: -6px;
+}
+[data-frame='blueprint'] .row::after,
+[data-frame='blueprint'] .site-header .frame::after {
+	right: -6px;
+}
+[data-frame='blueprint'] .site-header .frame::before,
+[data-frame='blueprint'] .site-header .frame::after {
+	top: auto;
+	bottom: -6px;
+}
+/* No crosses where there is nothing to mark: a first row (the header rule carries them) or the guide-less footer. */
+[data-frame='blueprint'] .frame > .row:first-child::before,
+[data-frame='blueprint'] .frame > .row:first-child::after,
+[data-frame='blueprint'] .site-footer.eclipse .row::before,
+[data-frame='blueprint'] .site-footer.eclipse .row::after {
+	display: none;
+}
+.pad {
+	padding: var(--s-24) var(--inset);
+}

@@ -1,0 +1,6 @@
+/* The theme: import once at the root of the app (src/routes/+layout.svelte). Components style themselves. */
+@import './tokens.css';
+@import './base.css';
+@import './frame.css';
+@import './motion.css';
+@import './surfaces.css';

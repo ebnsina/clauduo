@@ -22,6 +22,8 @@ final class AppModel {
     private(set) var statuses: [UUID: AccountStatus] = [:]
     private(set) var shellHookInstalled = false
     private(set) var launchAtLogin = SMAppService.mainApp.status == .enabled
+    private(set) var usage: [UUID: Usage] = [:]
+    private(set) var tracksUsage = UserDefaults.standard.bool(forKey: Keys.tracksUsage)
     var errorMessage: String?
     var displayMode: DisplayMode {
         didSet {
@@ -40,9 +42,13 @@ final class AppModel {
         .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("Clauduo/accounts.json"))
 
-    private enum Keys { static let displayMode = "displayMode" }
+    private enum Keys {
+        static let displayMode = "displayMode"
+        static let tracksUsage = "tracksUsage"
+    }
 
     private var activeScriptURL: URL { URL(fileURLWithPath: home).appendingPathComponent(Shell.activeScriptRelativePath) }
+    private var tapURL: URL { URL(fileURLWithPath: home).appendingPathComponent(StatusLineTap.scriptRelativePath) }
     private var zshrcURL: URL { URL(fileURLWithPath: home).appendingPathComponent(".zshrc") }
 
     init() {
@@ -63,7 +69,11 @@ final class AppModel {
     func add(name: String) -> Account? {
         var added: Account?
         mutate { added = try $0.add(name: name, home: home) }
-        if let added { Task { await refresh(added) } }
+        guard let added else { return nil }
+        if tracksUsage {
+            do { try setTap(true, for: added) } catch { report(error, "Couldn't turn on usage for \(added.name)") }
+        }
+        Task { await refresh(added) }
         return added
     }
 
@@ -77,6 +87,10 @@ final class AppModel {
 
     /// Optionally signs the account out and moves its folder to the Trash before forgetting it.
     func remove(_ account: Account, deleteFolder: Bool) async {
+        if !deleteFolder || account.configDir == nil, tracksUsage {
+            // The folder stays, so give its status line back.
+            do { try setTap(false, for: account) } catch { report(error, "Couldn't restore \(account.name)'s status line"); return }
+        }
         if deleteFolder, let dir = account.configDir {
             do {
                 try await ClaudeCLI.signOut(claude: claude(), account: account)
@@ -90,6 +104,7 @@ final class AppModel {
         }
         mutate { try $0.remove(account.id) }
         statuses[account.id] = nil
+        usage[account.id] = nil
     }
 
     // MARK: Claude Code
@@ -133,6 +148,65 @@ final class AppModel {
         } else {
             errorMessage = "\(account.name) has no folder yet. It's created when you sign in."
         }
+    }
+
+    // MARK: Usage
+
+    /// Reads the status line data each account's tap last saved. Cheap: one small file per account.
+    func reloadUsage() {
+        guard tracksUsage else { usage = [:]; return }
+        var next: [UUID: Usage] = [:]
+        for account in list.accounts {
+            let url = URL(fileURLWithPath: account.folderPath(home: home)).appendingPathComponent(StatusLineTap.usageFileName)
+            guard let data = try? Data(contentsOf: url) else { continue }  // no session since tracking began
+            let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? Date()
+            do {
+                next[account.id] = try Usage.parse(data, updatedAt: modified)
+            } catch {
+                NSLog("Clauduo: unreadable usage for \(account.name): \(error)")
+            }
+        }
+        if next != usage {
+            usage = next
+            onActiveChange?()
+        }
+    }
+
+    /// Adds or removes the tap in every account's status line. Stops at the first account that fails.
+    func setTracksUsage(_ enabled: Bool) {
+        do {
+            if enabled {
+                try FileManager.default.createDirectory(at: tapURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try StatusLineTap.script.write(to: tapURL, atomically: true, encoding: .utf8)
+            }
+            for account in list.accounts { try setTap(enabled, for: account) }
+            tracksUsage = enabled
+            UserDefaults.standard.set(enabled, forKey: Keys.tracksUsage)
+        } catch {
+            report(error, enabled ? "Couldn't turn on usage" : "Couldn't turn off usage")
+        }
+        reloadUsage()
+        onActiveChange?()
+    }
+
+    private func setTap(_ enabled: Bool, for account: Account) throws {
+        // Follow a symlinked settings.json (dotfiles repos) instead of replacing the link.
+        let url = URL(fileURLWithPath: account.folderPath(home: home)).appendingPathComponent("settings.json").resolvingSymlinksInPath()
+        var settings: [String: Any] = [:]
+        if FileManager.default.fileExists(atPath: url.path) {
+            guard let parsed = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any] else {
+                throw CLIError.failed("\(url.path) isn't a JSON object, so Clauduo left it alone.")
+            }
+            settings = parsed
+        } else if !enabled {
+            return
+        }
+        let updated = enabled ? StatusLineTap.install(into: settings, tapPath: tapURL.path)
+                              : StatusLineTap.uninstall(from: settings, tapPath: tapURL.path)
+        guard !NSDictionary(dictionary: updated).isEqual(to: settings) || !FileManager.default.fileExists(atPath: url.path) else { return }
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let data = try JSONSerialization.data(withJSONObject: updated, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
+        try data.write(to: url, options: .atomic)
     }
 
     // MARK: Settings
