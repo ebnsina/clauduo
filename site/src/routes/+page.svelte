@@ -99,9 +99,12 @@
 			<Button href={REPO}>View on GitHub</Button>
 			<Button variant="primary" href={`${REPO}/releases/latest`}>Download for Mac</Button>
 		</Actions>
-		<PanelPreview />
 	</section>
 	</DitherField>
+	</div>
+
+	<div class="row product">
+		<PanelPreview />
 	</div>
 
 	<div class="row" id="how">
@@ -129,14 +132,12 @@
 		</div>
 	</div>
 
-	<div class="row" id="features">
+	<section class="row" id="features">
 		<SectionHead
 			label="Features"
 			title="Built for two accounts, fine with ten"
 			lede="Everything you need to keep work and personal Claude use apart, and nothing you don't."
 		/>
-	</div>
-	<div class="row">
 		<Cells>
 			<Cell title="Menu bar or notch">
 				Pick where it lives. On a MacBook with a notch, a slim tab wraps it and opens on hover.
@@ -163,18 +164,16 @@
 				No server, no tracking. A 400 KB native app that opens at login if you want it to.
 			</Cell>
 		</Cells>
-	</div>
+	</section>
 
-	<div class="row" id="faq">
+	<section class="row" id="faq">
 		<SectionHead label="FAQ" title="Questions people ask" />
-	</div>
-	<div class="row">
 		<Accordion variant="faq">
 			{#each faqs as f (f.q)}
 				<AccordionItem summary={f.q}><p>{f.a}</p></AccordionItem>
 			{/each}
 		</Accordion>
-	</div>
+	</section>
 
 	<div class="row" id="about">
 		<SectionHead
@@ -204,8 +203,21 @@
 		grid-template-columns: minmax(0, 1fr); /* lets the long install command scroll instead of widening the page */
 		justify-items: center;
 		text-align: center;
+		align-content: center;
 		gap: var(--s-6);
-		padding: var(--s-24) var(--inset) var(--s-20);
+		min-height: calc(100svh - var(--header-h) - 2px); /* one screen under the header; 2px for the header and row rules */
+		padding: var(--s-16) var(--inset);
+	}
+	@media (max-height: 760px) {
+		.hero {
+			gap: var(--s-4);
+			padding-block: var(--s-8);
+		}
+	}
+	.product {
+		display: grid;
+		justify-items: center;
+		padding: var(--s-16) var(--inset);
 	}
 	h1 {
 		font-size: var(--text-hero);
@@ -253,7 +265,7 @@
 	}
 	@media (max-width: 760px) {
 		.hero {
-			padding-block: var(--s-16) var(--s-12);
+			padding-block: var(--s-12);
 		}
 		.steps {
 			grid-template-columns: 1fr;

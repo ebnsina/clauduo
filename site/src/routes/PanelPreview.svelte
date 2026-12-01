@@ -39,7 +39,6 @@
 		justify-items: center;
 		gap: var(--s-3);
 		width: min(100%, 24rem);
-		margin-top: var(--s-8);
 		text-align: left;
 	}
 	.bar {
