@@ -1,9 +1,15 @@
-/* Fonts: Mona Sans for UI and headings, Geist Mono for code and numbers. Both self-hosted, SIL OFL. */
-@import '@fontsource-variable/mona-sans';
+/* Bonny (Fontshare, ITF FFL) for headings and text, fetched at build by scripts/fetch-fonts.sh; Geist Mono (SIL OFL) for code and numbers. */
 @import '@fontsource-variable/geist-mono';
 
+@font-face {
+	font-family: 'Bonny';
+	src: url('./fonts/Bonny-Variable.woff2') format('woff2');
+	font-weight: 100 700;
+	font-display: swap;
+}
+
 :root {
-	--font-display: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
-	--font-sans: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-display: 'Bonny', ui-serif, Georgia, serif;
+	--font-sans: 'Bonny', ui-serif, Georgia, serif;
 	--font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
 }

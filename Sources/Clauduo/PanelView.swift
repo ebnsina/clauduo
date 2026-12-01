@@ -6,12 +6,24 @@ struct PanelView: View {
     @Bindable var model: AppModel
     @State private var adding = false
     @State private var newName = ""
-    @State private var showSettings = false
+    @State var showSettings = false
     @AppStorage("usagePromptDismissed") private var usagePromptDismissed = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            header
+            if showSettings { settingsPage } else { accountsPage }
+        }
+        .frame(width: 340)
+        .onDisappear { showSettings = false; adding = false }  // reopen on the account list
+    }
+
+    private var accountsPage: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            pageHeader {
+                Text("Claude accounts").font(.headline)
+                Spacer()
+                Button { showSettings = true } label: { Image(systemName: "gearshape") }.help("Settings")
+            }
             Divider()
             if let message = model.errorMessage { errorBanner(message) }
             VStack(spacing: 2) {
@@ -31,25 +43,29 @@ struct PanelView: View {
             }
             Divider()
             if adding { addForm } else { footer }
-            if showSettings {
-                Divider()
-                SettingsView(model: model)
-            }
         }
-        .frame(width: 360)
     }
 
-    private var header: some View {
-        HStack {
-            Text("Claude accounts").font(.headline)
-            Spacer()
-            Button { model.refreshAll() } label: { Image(systemName: "arrow.clockwise") }
-                .help("Check sign-in status again")
-            Button { showSettings.toggle() } label: { Image(systemName: "gearshape") }
-                .help("Settings")
+    private var settingsPage: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            pageHeader {
+                Button { showSettings = false } label: {
+                    Label("Settings", systemImage: "chevron.left").font(.headline)
+                }
+                .foregroundStyle(.primary)
+                .help("Back to accounts")
+                Spacer()
+            }
+            Divider()
+            if let message = model.errorMessage { errorBanner(message) }
+            SettingsView(model: model)
         }
-        .buttonStyle(.borderless)
-        .padding(.horizontal, 12).padding(.vertical, 10)
+    }
+
+    private func pageHeader(@ViewBuilder _ content: () -> some View) -> some View {
+        HStack(content: content)
+            .buttonStyle(.borderless)
+            .padding(.horizontal, 12).padding(.vertical, 10)
     }
 
     private func errorBanner(_ message: String) -> some View {
@@ -68,7 +84,7 @@ struct PanelView: View {
     private var usagePrompt: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label("See plan usage here", systemImage: "chart.bar").font(.callout).fontWeight(.medium)
-            Text("5-hour and weekly limits for each account, and the active one's usage in the menu bar. Your own Claude Code status line keeps working.")
+            Text("5-hour and weekly limits for each account. Your own status line keeps working.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()
@@ -103,7 +119,6 @@ struct PanelView: View {
         HStack {
             Button { adding = true } label: { Label("Add account", systemImage: "plus") }
             Spacer()
-            Button("Quit") { NSApp.terminate(nil) }
         }
         .buttonStyle(.borderless)
         .padding(.horizontal, 12).padding(.vertical, 10)
@@ -145,7 +160,7 @@ private struct AccountRow: View {
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .onTapGesture { if !renaming { model.makeActive(account) } }
-        .help(isActive ? "New shells use this account" : "Click to use this account in new shells")
+        .help(isActive ? "Active: new terminals use this account" : "Click to make this the account new terminals use")
     }
 
     private var avatar: some View {
@@ -164,20 +179,10 @@ private struct AccountRow: View {
                     .onSubmit { if model.rename(account, to: draftName) { renaming = false } }
                     .onExitCommand { renaming = false }
             } else {
-                HStack(spacing: 6) {
-                    Text(account.name).fontWeight(.medium).lineLimit(1)
-                    if isActive {
-                        Text("ACTIVE").font(.system(size: 9, weight: .semibold, design: .monospaced))
-                            .padding(.horizontal, 4).padding(.vertical, 1)
-                            .overlay(RoundedRectangle(cornerRadius: 3).stroke(.secondary))
-                            .foregroundStyle(.secondary)
-                    }
-                }
+                Text(account.name).fontWeight(.medium).lineLimit(1)
             }
             Text(statusLine).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-            if model.tracksUsage { UsageView(usage: model.usage[account.id]).padding(.vertical, 2) }
-            Text(account.folderPath(home: model.home).replacingOccurrences(of: model.home, with: "~"))
-                .font(.system(size: 10, design: .monospaced)).foregroundStyle(.tertiary).lineLimit(1)
+            if model.tracksUsage { UsageView(usage: model.usage[account.id]).padding(.top, 2) }
         }
     }
 
@@ -255,8 +260,8 @@ private struct SettingsView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Toggle("Show plan usage", isOn: Binding(get: { model.tracksUsage }, set: { model.setTracksUsage($0) }))
-                Text("Reads Claude Code's status line data (5-hour and weekly limits, model, context, cost) for each account. Your own status line keeps working.")
-                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text("From Claude Code's status line. Yours keeps working.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
 
             Toggle("Open at login", isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
@@ -271,12 +276,18 @@ private struct SettingsView: View {
                         Button("Add to ~/.zshrc") { model.installShellHook() }.controlSize(.small)
                     }
                 }
-                Text("New terminal windows run `claude` as the account marked active.")
+                Text("New terminals run `claude` as the active account.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 
             Divider()
             AboutRow()
+            HStack {
+                Button("Check sign-in status") { model.refreshAll() }
+                Spacer()
+                Button("Quit Clauduo") { NSApp.terminate(nil) }
+            }
+            .controlSize(.small)
         }
         .padding(12)
     }

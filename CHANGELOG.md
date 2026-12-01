@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2 (2026-12-01)
+
+- Simpler panel: each account shows its name, email and plan, and one line of usage. Reset times and the last session's details are in the tooltip.
+- Settings, sign-in refresh, About and Quit now live on their own Settings page, behind the gear.
+- Website: Bonny typeface and a dithered hero background.
+
 ## 0.2.1 (2026-12-01)
 
 - The panel now offers to turn on plan usage, instead of leaving it hidden in Settings.
