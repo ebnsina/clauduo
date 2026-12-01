@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 (2026-12-01)
+
+- Plan usage: 5-hour and weekly limits with reset times for each account, plus the last session's model, context and cost. The active account's 5-hour figure shows in the menu bar or notch. Off by default; turn on in Settings.
+- Landing page in `site/`.
+
 ## 0.1.0 (2026-12-01)
 
 - First release: menu bar or notch panel to add, rename, remove, sign in to and open separate Claude Code accounts.

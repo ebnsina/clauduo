@@ -154,6 +154,7 @@ private struct AccountRow: View {
                 }
             }
             Text(statusLine).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            if model.tracksUsage { UsageView(usage: model.usage[account.id]).padding(.vertical, 2) }
             Text(account.folderPath(home: model.home).replacingOccurrences(of: model.home, with: "~"))
                 .font(.system(size: 10, design: .monospaced)).foregroundStyle(.tertiary).lineLimit(1)
         }
@@ -230,6 +231,12 @@ private struct SettingsView: View {
                 ForEach(DisplayMode.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Toggle("Show plan usage", isOn: Binding(get: { model.tracksUsage }, set: { model.setTracksUsage($0) }))
+                Text("Reads Claude Code's status line data (5-hour and weekly limits, model, context, cost) for each account. Your own status line keeps working.")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
 
             Toggle("Open at login", isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
 

@@ -1,0 +1,25 @@
+/* ---------- Surfaces that are always dark (cards, footer), whatever the page theme ---------- */
+.on-dark {
+	--bg: #17181c;
+	--bg-subtle: #1e2024;
+	--bg-code: #1b1c20;
+	--fg: #ececee;
+	--fg-muted: #b6b6bf;
+	--fg-soft: #9a9aa3;
+	--fg-faint: #898994;
+	--line: #2a2d33;
+	--line-strong: #3a3d44;
+	--guide: #2e3138;
+	--brand-text: #34d399;
+	--brand-tint: #0f2a22;
+	--danger: #f97066;
+	--danger-tint: #2a1715;
+	--success: #4ade80;
+	--success-tint: #0f2a1a;
+	--warning: #fbbf24;
+	--warning-tint: #2a2010;
+	--info: #38bdf8;
+	--info-tint: #0c2433;
+	color: var(--fg);
+	color-scheme: dark;
+}

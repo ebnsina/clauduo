@@ -1,0 +1,24 @@
+/* ---------- Motion: page-level reveals (marketing pages); content stays visible until JS marks the page ----------
+   Rare, first-view motion, so it can be a little longer; still ease-out. Reduced motion keeps fades, drops movement.
+   The inView attachment adds .in when an element enters the view. */
+.js [data-reveal] {
+	opacity: 0;
+	transform: translateY(12px);
+	transition:
+		opacity 500ms var(--ease-out),
+		transform 500ms var(--ease-out);
+	transition-delay: calc(var(--i, 0) * 60ms);
+}
+.js [data-reveal].in {
+	opacity: 1;
+	transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+	.js [data-reveal] {
+		transform: none;
+		transition: opacity 300ms ease;
+	}
+	html {
+		scroll-behavior: auto;
+	}
+}

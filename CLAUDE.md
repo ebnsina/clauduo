@@ -6,6 +6,8 @@ macOS menu bar / notch app (Swift 6 toolchain, Swift 5 language mode, SwiftUI + 
 - `swift test`: core tests. `swift build`: app. `scripts/build-app.sh <version>`: universal `.app` + zip in `dist/`.
 - Release: push tag `vX.Y.Z`; `.github/workflows/release.yml` builds and attaches `Clauduo.zip`. `install.sh` downloads `releases/latest/download/Clauduo.zip`, so keep that asset name.
 
+- Site: `cd site && npm run check`, `SITE_URL=https://… npm run build` (fails without it). Noor UI components live in `site/src/lib/ui/`: never edit them; fix in `~/Sites/noor-ui`, then `node ~/Sites/noor-ui/bin/cli.js add <name> --overwrite`. Imports use `#lib/…` (SvelteKit 3).
+
 ## Layout
 - `Sources/ClauduoCore`: pure logic (AccountList rules, AccountStore JSON, Shell text, AuthStatus). All account rules go here, with tests.
 - `Sources/Clauduo`: App.swift (delegate, status item/notch switch), NotchPanel, PanelView, AppModel (actions, persistence), ClaudeCLI (runs `claude`).
@@ -15,5 +17,6 @@ macOS menu bar / notch app (Swift 6 toolchain, Swift 5 language mode, SwiftUI + 
 - `claude auth status --json` exits 1 when signed out but still prints JSON.
 - Terminals opened by the app set `CLAUDUO_PINNED=1` so `active.sh` doesn't switch them.
 - If `accounts.json` can't be read, the app refuses to write it (never overwrite user data).
+- Usage: `StatusLineTap` wraps each account's `statusLine.command` as `CLAUDUO_NEXT='<theirs>' /bin/sh '<tap>'` and unwraps it on turn-off; the tap writes `<folder>/.clauduo-usage.json`. `rate_limits` only appears after the first reply, Pro/Max/Team only.
 - `--show-panel` launch argument opens the panel at start (for checking the UI).
 - Not notarized: ad-hoc signed; installer clears the quarantine flag.

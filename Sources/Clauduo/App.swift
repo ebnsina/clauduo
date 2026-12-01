@@ -21,6 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let popover = NSPopover()
     private var statusItem: NSStatusItem?
     private var notch: NotchPanel?
+    private var usageTimer: Timer?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let host = NSHostingController(rootView: PanelView(model: model))
@@ -32,6 +33,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.onActiveChange = { [weak self] in self?.updateLabels() }
         applyDisplayMode()
         model.refreshAll()
+        model.reloadUsage()
+        // The status line tap rewrites its file after every Claude reply; picking it up twice a minute is enough.
+        usageTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.model.reloadUsage() }
+        }
 
         NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
@@ -66,8 +72,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func updateLabels() {
         let name = model.list.active?.name ?? ""
-        statusItem?.button?.title = name.isEmpty ? "" : " \(name)"
+        let percent = model.list.active.flatMap { model.usage[$0.id]?.fiveHour }.map { "\(Int($0.usedPercent.rounded()))%" }
+        statusItem?.button?.title = [name, percent].compactMap { $0 }.filter { !$0.isEmpty }.map { " \($0)" }.joined(separator: " ·")
         notch?.label = name
+        notch?.detail = percent
     }
 
     @objc private func togglePanel() {
@@ -77,6 +85,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func showPanel() {
         guard !popover.isShown, let anchor = statusItem?.button ?? notch?.contentView else { return }
         model.refreshAll()
+        model.reloadUsage()
         NSApp.activate(ignoringOtherApps: true)
         popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .minY)
     }

@@ -1,0 +1,9 @@
+/* Fonts: Mona Sans for UI and headings, Geist Mono for code and numbers. Both self-hosted, SIL OFL. */
+@import '@fontsource-variable/mona-sans';
+@import '@fontsource-variable/geist-mono';
+
+:root {
+	--font-display: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-sans: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+}

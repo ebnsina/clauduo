@@ -15,6 +15,12 @@ final class NotchPanel: NSPanel {
         set { tabView.model.label = newValue }
     }
 
+    /// Short text for the right ear, such as the 5-hour usage; the account initial when nil.
+    var detail: String? {
+        get { tabView.model.detail }
+        set { tabView.model.detail = newValue }
+    }
+
     init(onActivate: @escaping () -> Void) {
         tabView = TabView(onActivate: onActivate)
         super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -42,6 +48,7 @@ final class NotchPanel: NSPanel {
 
     @Observable final class TabModel {
         var label = ""
+        var detail: String?
         var notchWidth: CGFloat = 0
     }
 
@@ -86,9 +93,13 @@ private struct NotchTab: View {
             if model.notchWidth > 0 {
                 Image(systemName: "person.2.fill").font(.system(size: 11)).frame(maxWidth: .infinity)
                 Color.clear.frame(width: model.notchWidth)
-                Text(initial).font(.system(size: 12, weight: .semibold, design: .rounded)).frame(maxWidth: .infinity)
+                Text(model.detail ?? initial)
+                    .font(.system(size: model.detail == nil ? 12 : 10, weight: .semibold, design: .rounded))
+                    .monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity)
             } else {
-                Label(model.label.isEmpty ? "Clauduo" : model.label, systemImage: "person.2.fill")
+                Label([model.label.isEmpty ? "Clauduo" : model.label, model.detail].compactMap { $0 }.joined(separator: " · "),
+                      systemImage: "person.2.fill")
                     .font(.system(size: 11, weight: .medium)).lineLimit(1).padding(.horizontal, 10)
             }
         }

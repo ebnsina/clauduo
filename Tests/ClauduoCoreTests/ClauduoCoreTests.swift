@@ -150,3 +150,87 @@ private let home = "/Users/test"
         #expect(throws: (any Error).self) { try AuthStatus.parse(Data("oops".utf8)) }
     }
 }
+
+@Suite struct UsageTests {
+    let now = Date(timeIntervalSince1970: 1_000_000)
+
+    @Test func readsLimitsModelContextAndCost() throws {
+        let json = #"""
+        {"model":{"display_name":"Opus"},"context_window":{"used_percentage":8},"cost":{"total_cost_usd":0.5},
+         "rate_limits":{"five_hour":{"used_percentage":23.5,"resets_at":1000600},"seven_day":{"used_percentage":41.2,"resets_at":1500000}}}
+        """#
+        let usage = try Usage.parse(Data(json.utf8), updatedAt: now, now: now)
+        #expect(usage.fiveHour == Usage.Window(usedPercent: 23.5, resetsAt: Date(timeIntervalSince1970: 1_000_600)))
+        #expect(usage.sevenDay?.usedPercent == 41.2)
+        #expect(usage.model == "Opus")
+        #expect(usage.contextPercent == 8)
+        #expect(usage.sessionCostUSD == 0.5)
+    }
+
+    @Test func dropsWindowsThatAlreadyReset() throws {
+        let json = #"{"rate_limits":{"five_hour":{"used_percentage":90,"resets_at":999999}}}"#
+        #expect(try Usage.parse(Data(json.utf8), updatedAt: now, now: now).fiveHour == nil)
+    }
+
+    @Test func noRateLimitsIsFine() throws {
+        let usage = try Usage.parse(Data("{}".utf8), updatedAt: now, now: now)
+        #expect(usage.fiveHour == nil && usage.sevenDay == nil && usage.model == nil)
+    }
+}
+
+@Suite struct StatusLineTapTests {
+    let tap = "/Users/test/.config/clauduo/statusline-tap.sh"
+
+    @Test func wrapsAnExistingStatusLineAndRestoresIt() {
+        let settings: [String: Any] = ["model": "opus", "statusLine": ["type": "command", "command": "bash ~/it's.sh", "padding": 2]]
+        let installed = StatusLineTap.install(into: settings, tapPath: tap)
+        let line = installed["statusLine"] as! [String: Any]
+        #expect(line["command"] as? String == #"CLAUDUO_NEXT='bash ~/it'\''s.sh' /bin/sh '/Users/test/.config/clauduo/statusline-tap.sh'"#)
+        #expect(line["padding"] as? Int == 2)
+        #expect(installed["model"] as? String == "opus")
+        #expect(StatusLineTap.isInstalled(in: installed, tapPath: tap))
+
+        let again = StatusLineTap.install(into: installed, tapPath: tap)
+        #expect((again["statusLine"] as! [String: Any])["command"] as? String == line["command"] as? String)
+
+        let restored = StatusLineTap.uninstall(from: installed, tapPath: tap)
+        #expect((restored["statusLine"] as! [String: Any])["command"] as? String == "bash ~/it's.sh")
+        #expect(!StatusLineTap.isInstalled(in: restored, tapPath: tap))
+    }
+
+    @Test func addsAndRemovesAStatusLineWhenThereWasNone() {
+        let installed = StatusLineTap.install(into: [:], tapPath: tap)
+        #expect((installed["statusLine"] as! [String: Any])["command"] as? String == "/bin/sh '\(tap)'")
+        #expect(StatusLineTap.uninstall(from: installed, tapPath: tap)["statusLine"] == nil)
+    }
+
+    @Test func leavesOtherSettingsAloneOnUninstall() {
+        let settings: [String: Any] = ["statusLine": ["type": "command", "command": "mine.sh"]]
+        let result = StatusLineTap.uninstall(from: settings, tapPath: tap)
+        #expect((result["statusLine"] as! [String: Any])["command"] as? String == "mine.sh")
+    }
+
+    @Test func scriptSavesTheDataAndRunsTheNextCommand() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("clauduo-tap-\(UUID())")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let script = dir.appendingPathComponent("tap.sh")
+        try StatusLineTap.script.write(to: script, atomically: true, encoding: .utf8)
+
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/sh")
+        process.arguments = ["-c", StatusLineTap.command(tapPath: script.path, next: "cat; echo ' seen'")]
+        process.environment = ["CLAUDE_CONFIG_DIR": dir.path, "HOME": dir.path, "PATH": "/usr/bin:/bin"]
+        let input = Pipe(), output = Pipe()
+        process.standardInput = input
+        process.standardOutput = output
+        try process.run()
+        input.fileHandleForWriting.write(Data(#"{"a":1}"#.utf8))
+        try input.fileHandleForWriting.close()
+        process.waitUntilExit()
+
+        #expect(String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self) == "{\"a\":1} seen\n")
+        let saved = try String(contentsOf: dir.appendingPathComponent(StatusLineTap.usageFileName), encoding: .utf8)
+        #expect(saved == #"{"a":1}"#)
+    }
+}
