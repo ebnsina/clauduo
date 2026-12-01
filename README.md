@@ -24,7 +24,7 @@ Prefer to do it by hand? Download `Clauduo.zip` from the [latest release](https:
 - **Open Claude Code as any account** in a new Terminal window, with one click.
 - **Sign in and out** per account.
 - **Choose the active account for your terminal.** Click an account to make it active; with the shell hook on, every new terminal runs `claude` as that account.
-- **See plan usage.** Click **Turn on** in the panel (or Settings → **Show plan usage**) to see each account's 5-hour and weekly limits with reset times, plus the model, context and cost of its last session. The active account's 5-hour figure shows in the menu bar or notch.
+- **See plan usage.** Click **Turn on** in the panel (or Settings → **Show plan usage**) to see each account's 5-hour and weekly limits with reset times, plus the model, context and cost of its last session. The menu bar shows the active account's usage, like `5h 23% · W 40%`, and turns red with the reset time once a limit is 80% used; hover for the details.
 - **Copy a terminal command** for any account, to paste into whichever terminal you use.
 - **Open at login.**
 
@@ -64,7 +64,7 @@ scripts/build-app.sh 0.1.0      # build dist/Clauduo.app and dist/Clauduo.zip
 
 - `Sources/ClauduoCore`: account list rules, storage and shell text, with no UI. Tested.
 - `Sources/Clauduo`: the app (menu bar item, notch tab, SwiftUI panel, running `claude`).
-- `site/`: the landing page (SvelteKit + [Noor UI](https://github.com/ebnsina/noor-ui), prerendered). `cd site && npm install && npm run dev`; build with `SITE_URL=https://… npm run build` into `site/build/`. The Bonny typeface is downloaded from [Fontshare](https://www.fontshare.com/fonts/bonny) on first dev or build run and never committed (its licence allows self-hosting, not redistribution).
+- `site/`: the landing page (SvelteKit + [Noor UI](https://github.com/ebnsina/noor-ui), prerendered). `cd site && npm install && npm run dev`; build with `SITE_URL=https://… npm run build` into `site/build/`. Fonts: Instrument Serif, Geist and Geist Mono, self-hosted from Fontsource (SIL OFL).
 
 Releases are built by GitHub Actions when a `v*` tag is pushed. The website deploys to GitHub Pages on every push to `main` that touches `site/`.
 

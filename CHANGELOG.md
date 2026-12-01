@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3 (2026-12-01)
+
+- The menu bar shows the active account's usage ("5h 23% · W 40%") instead of its name, and turns red with the reset time when a limit is 80% used. The notch shows the higher of the two. Hover for the account name and every figure.
+- Fixed: when Claude Code reported only a weekly limit, the menu bar showed the account name instead of usage.
+- Website: Instrument Serif headings and Geist text, replacing Bonny; the panel picture matches the app.
+
 ## 0.2.2 (2026-12-01)
 
 - Simpler panel: each account shows its name, email and plan, and one line of usage. Reset times and the last session's details are in the tooltip.

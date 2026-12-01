@@ -6,7 +6,7 @@ macOS menu bar / notch app (Swift 6 toolchain, Swift 5 language mode, SwiftUI + 
 - `swift test`: core tests. `swift build`: app. `scripts/build-app.sh <version>`: universal `.app` + zip in `dist/`.
 - Release: push tag `vX.Y.Z`; `.github/workflows/release.yml` builds and attaches `Clauduo.zip`. `install.sh` downloads `releases/latest/download/Clauduo.zip`, so keep that asset name.
 
-- Site: `cd site && npm run check`, `SITE_URL=https://… npm run build` (fails without it; add `BASE_PATH=/clauduo` for GitHub Pages, which `.github/workflows/pages.yml` does on push to main). Links to pages use `resolve()` from `$app/paths`, never a bare `/`. Noor UI components live in `site/src/lib/ui/`: never edit them; fix in `~/Sites/noor-ui`, then `node ~/Sites/noor-ui/bin/cli.js add <name> --overwrite`. Imports use `#lib/…` (SvelteKit 3). Bonny (Fontshare, ITF FFL) is downloaded by `site/scripts/fetch-fonts.sh` (runs before dev and build) into gitignored `site/src/fonts/`: its licence forbids committing it to a public repo.
+- Site: `cd site && npm run check`, `SITE_URL=https://… npm run build` (fails without it; add `BASE_PATH=/clauduo` for GitHub Pages, which `.github/workflows/pages.yml` does on push to main). Links to pages use `resolve()` from `$app/paths`, never a bare `/`. Noor UI components live in `site/src/lib/ui/`: never edit them; fix in `~/Sites/noor-ui`, then `node ~/Sites/noor-ui/bin/cli.js add <name> --overwrite`. Imports use `#lib/…` (SvelteKit 3). Fonts come from Fontsource packages (Instrument Serif headings with `--display-case: none`, Geist, Geist Mono).
 
 ## Layout
 - `Sources/ClauduoCore`: pure logic (AccountList rules, AccountStore JSON, Shell text, AuthStatus). All account rules go here, with tests.
@@ -18,5 +18,5 @@ macOS menu bar / notch app (Swift 6 toolchain, Swift 5 language mode, SwiftUI + 
 - Terminals opened by the app set `CLAUDUO_PINNED=1` so `active.sh` doesn't switch them.
 - If `accounts.json` can't be read, the app refuses to write it (never overwrite user data).
 - Usage: `StatusLineTap` wraps each account's `statusLine.command` as `CLAUDUO_NEXT='<theirs>' /bin/sh '<tap>'` and unwraps it on turn-off; the tap writes `<folder>/.clauduo-usage.json`. `rate_limits` only appears after the first reply, Pro/Max/Team only.
-- `--show-panel` launch argument opens the panel at start. `Clauduo --snapshot out.png [--settings]` renders the panel (or Settings page) to a PNG after 3 s and quits: use it to look at UI changes. A debug build has its own defaults; pass `-tracksUsage YES` to see usage.
+- `--show-panel` launch argument opens the panel at start. `Clauduo --snapshot out.png [--settings]` renders the panel (or Settings page) to a PNG after 3 s, prints the menu bar title and tooltip, and quits: use it to look at UI changes. A debug build has its own defaults; pass `-tracksUsage YES` to see usage.
 - Not notarized: ad-hoc signed; installer clears the quarantine flag.

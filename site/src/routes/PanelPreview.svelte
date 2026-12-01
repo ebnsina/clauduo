@@ -1,44 +1,36 @@
 <script lang="ts">
-	// The app's panel drawn in HTML: stays sharp at any size and follows the page theme. Figures are examples.
+	// The app's menu bar label and panel drawn in HTML: sharp at any size, follows the page theme. Figures are examples.
 	const accounts = [
-		{ name: 'Office', email: 'you@company.com · Team', five: 62, week: 38, resets: '16:00', active: true },
-		{ name: 'Personal', email: 'you@personal.me · Max', five: 14, week: 71, resets: '19:30', active: false }
+		{ name: 'Office', email: 'you@company.com · Team', five: 62, week: 38, active: true },
+		{ name: 'Personal', email: 'you@personal.me · Max', five: 14, week: 71, active: false }
 	];
 </script>
 
-<figure class="preview" aria-label="The Clauduo panel with an Office and a Personal account and their plan usage">
+<figure class="preview" aria-label="The Clauduo menu bar label and panel, with an Office and a Personal account and their plan usage">
 	<div class="bar" aria-hidden="true">
-		<span class="tab">Office · 62%</span>
+		<span class="tab">5h 62% · W 38%</span>
 	</div>
 	<div class="panel" aria-hidden="true">
 		<div class="head">
 			<strong>Claude accounts</strong>
-			<span class="mono faint">↻ ⚙</span>
+			<span class="faint">⚙</span>
 		</div>
 		{#each accounts as a (a.name)}
 			<div class="account">
 				<span class="avatar" class:active={a.active}>{a.name[0]}</span>
 				<div class="body">
-					<div class="name">
-						{a.name}
-						{#if a.active}<span class="tag">ACTIVE</span>{/if}
-					</div>
-					<div class="faint small">{a.email}</div>
-					<div class="limit">
-						<span>5-hour</span><span class="mono">{a.five}% · resets {a.resets}</span>
-						<span class="meter"><span style="width: {a.five}%"></span></span>
-					</div>
-					<div class="limit">
-						<span>Weekly</span><span class="mono">{a.week}%</span>
-						<span class="meter"><span style="width: {a.week}%"></span></span>
+					<div class="name">{a.name}</div>
+					<div class="muted small">{a.email}</div>
+					<div class="usage">
+						<span>5h <span class="meter"><span style="width: {a.five}%"></span></span> <span class="mono">{a.five}%</span></span>
+						<span>Week <span class="meter"><span style="width: {a.week}%"></span></span> <span class="mono">{a.week}%</span></span>
 					</div>
 				</div>
 				<span class="open">Open</span>
 			</div>
 		{/each}
-		<div class="foot"><span>+ Add account</span><span class="faint">Quit</span></div>
+		<div class="foot">+ Add account</div>
 	</div>
-	<figcaption class="faint small">Example accounts. Usage comes from Claude Code's own status line data.</figcaption>
 </figure>
 
 <style>
@@ -46,7 +38,7 @@
 		display: grid;
 		justify-items: center;
 		gap: var(--s-3);
-		width: min(100%, 26rem);
+		width: min(100%, 24rem);
 		margin-top: var(--s-8);
 		text-align: left;
 	}
@@ -79,12 +71,13 @@
 	}
 	.foot {
 		border-top: 1px solid var(--line);
+		color: var(--fg-muted);
 	}
 	.account {
 		display: grid;
 		grid-template-columns: auto 1fr auto;
 		gap: var(--s-3);
-		align-items: start;
+		align-items: center;
 		padding: var(--s-3) var(--s-4);
 	}
 	.account + .account {
@@ -106,43 +99,44 @@
 	}
 	.body {
 		display: grid;
-		gap: var(--s-1);
+		gap: 2px;
 		min-width: 0;
 	}
 	.name {
-		display: flex;
-		gap: var(--s-2);
-		align-items: center;
 		font-weight: 500;
 		font-size: var(--text-sm);
 	}
-	.tag {
-		padding: 0 var(--s-1);
-		border: 1px solid var(--line-strong);
+	.usage {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--s-1) var(--s-4);
+		margin-top: 2px;
+		font-size: 0.6875rem;
 		color: var(--fg-muted);
-		font: 600 0.625rem / 1.4 var(--font-mono);
 	}
-	.limit {
-		display: grid;
-		grid-template-columns: 1fr auto;
-		gap: 2px var(--s-2);
-		font-size: var(--text-xs);
-		color: var(--fg-muted);
+	.usage > span {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--s-1);
 	}
 	.meter {
-		grid-column: 1 / -1;
-		height: 4px;
+		display: inline-block;
+		width: 2.5rem;
+		height: 3px;
 		background: var(--bg-subtle);
 	}
 	.meter span {
 		display: block;
 		height: 100%;
-		background: var(--brand);
+		background: var(--fg);
 	}
 	.open {
 		padding: 2px var(--s-2);
 		border: 1px solid var(--line-strong);
 		font-size: var(--text-xs);
+	}
+	.muted {
+		color: var(--fg-muted);
 	}
 	.faint {
 		color: var(--fg-faint);

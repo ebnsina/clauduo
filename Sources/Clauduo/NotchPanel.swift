@@ -15,6 +15,11 @@ final class NotchPanel: NSPanel {
         set { tabView.model.label = newValue }
     }
 
+    var critical: Bool {
+        get { tabView.model.critical }
+        set { tabView.model.critical = newValue }
+    }
+
     /// Short text for the right ear, such as the 5-hour usage; the account initial when nil.
     var detail: String? {
         get { tabView.model.detail }
@@ -49,6 +54,7 @@ final class NotchPanel: NSPanel {
     @Observable final class TabModel {
         var label = ""
         var detail: String?
+        var critical = false
         var notchWidth: CGFloat = 0
     }
 
@@ -94,6 +100,7 @@ private struct NotchTab: View {
                 Image(systemName: "person.2.fill").font(.system(size: 11)).frame(maxWidth: .infinity)
                 Color.clear.frame(width: model.notchWidth)
                 Text(model.detail ?? initial)
+                    .foregroundStyle(model.critical ? Color.red : Color.white)
                     .font(.system(size: model.detail == nil ? 12 : 10, weight: .semibold, design: .rounded))
                     .monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity)

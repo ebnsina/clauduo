@@ -234,3 +234,38 @@ private let home = "/Users/test"
         #expect(saved == #"{"a":1}"#)
     }
 }
+
+@Suite struct UsageLabelTests {
+    let reset = Date(timeIntervalSince1970: 2_000_000)
+    func usage(_ five: Double?, _ week: Double?) -> Usage {
+        Usage(fiveHour: five.map { .init(usedPercent: $0, resetsAt: reset) },
+              sevenDay: week.map { .init(usedPercent: $0, resetsAt: reset) },
+              model: nil, contextPercent: nil, sessionCostUSD: nil, updatedAt: reset)
+    }
+    func time(_: Date) -> String { "14:00" }
+
+    @Test func showsBothWindows() {
+        #expect(UsageLabel.compact(usage(23.4, 40), resetText: time) == "5h 23% · W 40%")
+    }
+
+    @Test func showsWhicheverWindowIsKnown() {
+        #expect(UsageLabel.compact(usage(nil, 39.6), resetText: time) == "W 40%")
+        #expect(UsageLabel.highest(usage(nil, 39.6)) == "40%")
+    }
+
+    @Test func addsTheResetTimeWhenNearlyUsedUp() {
+        #expect(UsageLabel.compact(usage(92, 40), resetText: time) == "5h 92% ↻14:00 · W 40%")
+        #expect(UsageLabel.isCritical(usage(92, 40)))
+        #expect(!UsageLabel.isCritical(usage(79, 40)))
+    }
+
+    @Test func nothingKnownMeansNoLabel() {
+        #expect(UsageLabel.compact(nil, resetText: time) == nil)
+        #expect(UsageLabel.compact(usage(nil, nil), resetText: time) == nil)
+        #expect(UsageLabel.highest(usage(nil, nil)) == nil)
+    }
+
+    @Test func highestPicksTheFullerWindow() {
+        #expect(UsageLabel.highest(usage(85, 40)) == "85%")
+    }
+}

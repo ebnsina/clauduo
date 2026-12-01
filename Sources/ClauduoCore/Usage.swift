@@ -109,3 +109,32 @@ public enum StatusLineTap {
         return String(quoted.dropFirst().dropLast()).replacingOccurrences(of: #"'\''"#, with: "'")
     }
 }
+
+/// The short usage text for the menu bar and the notch.
+public enum UsageLabel {
+    /// At or above this share of a limit, the label turns urgent and shows when the window resets.
+    public static let criticalPercent = 80.0
+
+    /// "5h 23% · W 40%", with the reset time added to a window that is nearly used up: "5h 92% ↻14:00".
+    /// nil when no limit is known, so the caller can show the account name instead.
+    public static func compact(_ usage: Usage?, resetText: (Date) -> String) -> String? {
+        guard let usage else { return nil }
+        let parts = [("5h", usage.fiveHour), ("W", usage.sevenDay)].compactMap { title, window -> String? in
+            guard let window else { return nil }
+            var text = "\(title) \(Int(window.usedPercent.rounded()))%"
+            if window.usedPercent >= criticalPercent, let reset = window.resetsAt { text += " ↻" + resetText(reset) }
+            return text
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// The highest of the known limits, for tight spaces like the notch: "40%".
+    public static func highest(_ usage: Usage?) -> String? {
+        let values = [usage?.fiveHour, usage?.sevenDay].compactMap { $0?.usedPercent }
+        return values.max().map { "\(Int($0.rounded()))%" }
+    }
+
+    public static func isCritical(_ usage: Usage?) -> Bool {
+        [usage?.fiveHour, usage?.sevenDay].contains { ($0?.usedPercent ?? 0) >= criticalPercent }
+    }
+}

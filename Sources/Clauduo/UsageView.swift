@@ -14,13 +14,14 @@ struct UsageView: View {
                     Text("Limits show after the next reply").font(.caption2).foregroundStyle(.tertiary)
                 }
             }
-            .help(details(usage))
+            .help(Self.details(usage))
         } else {
             Text("Usage shows after the next reply").font(.caption2).foregroundStyle(.tertiary)
         }
     }
 
-    private func details(_ usage: Usage) -> String {
+    /// Every usage figure in plain lines, for tooltips here and in the menu bar.
+    static func details(_ usage: Usage) -> String {
         var lines: [String] = []
         if let w = usage.fiveHour { lines.append("5-hour: \(percent(w)) used" + reset(w, .time)) }
         if let w = usage.sevenDay { lines.append("Weekly: \(percent(w)) used" + reset(w, .dayAndTime)) }
@@ -36,11 +37,11 @@ struct UsageView: View {
 
     private enum ResetStyle { case time, dayAndTime }
 
-    private func percent(_ w: Usage.Window) -> String {
+    private static func percent(_ w: Usage.Window) -> String {
         (w.usedPercent / 100).formatted(.percent.precision(.fractionLength(0)))
     }
 
-    private func reset(_ w: Usage.Window, _ style: ResetStyle) -> String {
+    private static func reset(_ w: Usage.Window, _ style: ResetStyle) -> String {
         guard let date = w.resetsAt else { return "" }
         let text = switch style {
         case .time: date.formatted(date: .omitted, time: .shortened)
